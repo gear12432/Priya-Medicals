@@ -1,0 +1,741 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Medical Store - Your Health Our Priority</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #28a745;
+            --primary-dark: #218838;
+            --secondary: #007bff;
+            --light-blue: #eef2f7;
+            --white: #ffffff;
+            --dark: #333;
+            --gray: #777;
+            --danger: #dc3545;
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--light-blue); color: var(--dark); overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        button { cursor: pointer; border: none; outline: none; transition: var(--transition); }
+        button:active { transform: scale(0.95); background-color: #1e7e34 !important; }
+
+        /* Loader */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; display: flex; justify-content: center; align-items: center;
+            z-index: 9999; transition: opacity 0.5s ease;
+        }
+        .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Navigation */
+        header { background: var(--white); position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow); }
+        .nav-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 5%; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .search-container { flex: 0.6; position: relative; }
+        .search-container input { width: 100%; padding: 10px 15px; border-radius: 25px; border: 1px solid #ddd; background: #f9f9f9; }
+        .nav-icons { display: flex; gap: 20px; font-size: 1.2rem; }
+        .nav-icons .icon-badge { position: relative; }
+        .badge { position: absolute; top: -8px; right: -10px; background: var(--danger); color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 50%; }
+
+        /* Bottom Nav Mobile */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: none; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; }
+        .bottom-nav i { font-size: 1.3rem; color: var(--gray); }
+        .bottom-nav .active i { color: var(--primary); }
+
+        /* Pages Section */
+        .page { display: none; padding: 20px 5%; min-height: 80vh; animation: fadeIn 0.4s ease-in-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Auth Pages */
+        .auth-container { max-width: 400px; margin: 50px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: var(--shadow); }
+        .auth-container h2 { margin-bottom: 20px; text-align: center; color: var(--primary); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+        .btn-block { width: 100%; padding: 12px; background: var(--primary); color: white; border-radius: 8px; font-weight: 600; margin-top: 10px; }
+
+        /* Home Page Elements */
+        .banner-slider { width: 100%; height: 200px; background: linear-gradient(45deg, #28a745, #007bff); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: white; margin-bottom: 30px; position: relative; overflow: hidden; }
+        .banner-slider h2 { font-size: 1.8rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+
+        .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        
+        .categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .category-card { background: white; padding: 15px; border-radius: 12px; text-align: center; transition: var(--transition); border: 1px solid #eee; }
+        .category-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .category-card i { font-size: 2rem; color: var(--primary); margin-bottom: 8px; }
+        .category-card p { font-size: 0.8rem; font-weight: 600; }
+
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+        .product-card { background: white; border-radius: 15px; padding: 15px; position: relative; transition: var(--transition); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .product-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+        .product-img { width: 100%; height: 120px; object-fit: contain; margin-bottom: 10px; }
+        .product-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; height: 40px; overflow: hidden; }
+        .product-price { color: var(--primary); font-weight: 700; margin-bottom: 10px; }
+        .rating { color: #ffc107; font-size: 0.8rem; margin-bottom: 10px; }
+        .wishlist-btn { position: absolute; top: 10px; right: 10px; color: #ddd; font-size: 1.2rem; cursor: pointer; }
+        .wishlist-btn.active { color: var(--danger); }
+        .add-cart-btn { width: 100%; padding: 8px; background: var(--light-blue); color: var(--primary); border: 1px solid var(--primary); border-radius: 5px; font-weight: 600; }
+        .add-cart-btn:hover { background: var(--primary); color: white; }
+
+        /* Cart Page */
+        .cart-item { display: flex; align-items: center; background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; gap: 15px; }
+        .cart-item img { width: 60px; height: 60px; object-fit: contain; }
+        .cart-details { flex: 1; }
+        .qty-controls { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+        .qty-btn { width: 25px; height: 25px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        /* Profile & Account */
+        .profile-header { text-align: center; margin-bottom: 30px; }
+        .profile-img { width: 100px; height: 100px; background: #ddd; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white; }
+        .account-links { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .link-card { background: white; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #eee; }
+        .link-card i { font-size: 1.5rem; color: var(--secondary); margin-bottom: 10px; }
+
+        /* Order Tracking */
+        .tracking-container { background: white; padding: 20px; border-radius: 15px; }
+        .step { display: flex; gap: 20px; position: relative; padding-bottom: 30px; }
+        .step::after { content: ''; position: absolute; left: 10px; top: 20px; width: 2px; height: 100%; background: #eee; }
+        .step:last-child::after { display: none; }
+        .step.active i { color: var(--primary); }
+        .step.active::after { background: var(--primary); }
+        .step-icon { width: 20px; height: 20px; background: white; border: 2px solid #eee; border-radius: 50%; z-index: 1; }
+        .step.active .step-icon { border-color: var(--primary); background: var(--primary); }
+
+        /* Wallet */
+        .wallet-card { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px; border-radius: 15px; margin-bottom: 20px; }
+        .balance { font-size: 2rem; font-weight: 700; }
+
+        /* Footer */
+        footer { background: #f8f9fa; padding: 40px 5%; margin-top: 50px; border-top: 1px solid #eee; padding-bottom: 100px; }
+        .contact-info p { margin-bottom: 10px; font-size: 0.9rem; color: var(--gray); }
+
+        /* Toast Notification */
+        #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 25px; border-radius: 25px; z-index: 2000; opacity: 0; transition: 0.3s; pointer-events: none; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-top { padding: 10px 3%; }
+            .search-container { flex: 0.8; }
+            .nav-icons span { display: none; }
+            .bottom-nav { display: flex; }
+            .products-grid { grid-template-columns: repeat(2, 1fr); }
+            .banner-slider h2 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Navigation -->
+    <header>
+        <div class="nav-top">
+            <div class="logo" onclick="showPage('home')">
+                <i class="fas fa-plus-square"></i> ViewMedical
+            </div>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search medicines, wellness..." onkeyup="searchProducts()">
+            </div>
+            <div class="nav-icons">
+                <div class="icon-badge" onclick="showPage('wishlist')">
+                    <i class="far fa-heart"></i>
+                    <span class="badge" id="wishlist-count">0</span>
+                </div>
+                <div class="icon-badge" onclick="showPage('cart')">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </div>
+                <i class="far fa-user" onclick="handleProfileNav()"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Content Sections (Pages) -->
+
+    <!-- Home Page -->
+    <div id="home" class="page active">
+        <div class="banner-slider">
+            <div style="text-align: center;">
+                <h2>Flat 20% Off on Medicines</h2>
+                <p>Use Code: HEALTH20 | Fast Home Delivery</p>
+            </div>
+        </div>
+
+        <div class="section-title">
+            <h3>Shop by Category</h3>
+            <button onclick="showPage('categories')" style="color: var(--primary); background: none;">View All</button>
+        </div>
+        <div class="categories-grid" id="categoryIcons">
+            <!-- Categories rendered by JS -->
+        </div>
+
+        <div class="section-title">
+            <h3>Featured Products</h3>
+        </div>
+        <div class="products-grid" id="featuredProducts">
+            <!-- Products rendered by JS -->
+        </div>
+
+        <div class="section-title" style="margin-top: 40px;">
+            <h3>User Reviews</h3>
+        </div>
+        <div id="reviews-list" style="margin-bottom: 20px;">
+            <!-- Reviews rendered here -->
+        </div>
+    </div>
+
+    <!-- Auth Pages -->
+    <div id="login" class="page">
+        <div class="auth-container">
+            <h2>Login</h2>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Enter password">
+            </div>
+            <button class="btn-block" onclick="login()">Login</button>
+            <p style="text-align: center; margin-top: 15px; font-size: 0.9rem;">
+                New User? <a href="#" onclick="showPage('signup')" style="color: var(--primary);">Register here</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="signup" class="page">
+        <div class="auth-container">
+            <h2>Sign Up</h2>
+            <div class="form-group"><label>Full Name</label><input type="text" id="regName"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="regEmail"></div>
+            <div class="form-group"><label>Mobile</label><input type="text" id="regMobile"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="regPass"></div>
+            <button class="btn-block" onclick="register()">Create Account</button>
+        </div>
+    </div>
+
+    <!-- Product Listing Page -->
+    <div id="products-page" class="page">
+        <h2 id="category-title" style="margin-bottom: 20px;">All Products</h2>
+        <div class="products-grid" id="allProducts"></div>
+    </div>
+
+    <!-- Cart Page -->
+    <div id="cart" class="page">
+        <h2>Your Cart</h2>
+        <div id="cart-items" style="margin-top: 20px;"></div>
+        <div id="cart-empty" style="text-align: center; display: none; padding: 50px 0;">
+            <i class="fas fa-shopping-basket" style="font-size: 4rem; color: #ddd;"></i>
+            <p style="margin-top: 15px;">Your cart is empty!</p>
+        </div>
+        <div id="cart-summary" style="margin-top: 30px; background: white; padding: 20px; border-radius: 15px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span>Subtotal</span><span id="subtotal">₹0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: 700; font-size: 1.2rem;">
+                <span>Total Amount</span><span id="total">₹0</span>
+            </div>
+            <button class="btn-block" onclick="showPage('checkout')">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Checkout Page -->
+    <div id="checkout" class="page">
+        <h2>Checkout</h2>
+        <div style="margin-top: 20px; display: grid; gap: 20px;">
+            <div style="background: white; padding: 20px; border-radius: 15px;">
+                <h4>Delivery Address</h4>
+                <textarea id="checkoutAddress" style="width: 100%; height: 80px; margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px solid #ddd;" placeholder="Enter full address"></textarea>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 15px;">
+                <h4>Payment Method</h4>
+                <div style="margin-top: 10px;">
+                    <label><input type="radio" name="pay" checked> Cash on Delivery (COD)</label><br><br>
+                    <label><input type="radio" name="pay"> UPI / Wallet</label>
+                </div>
+            </div>
+            <button class="btn-block" onclick="placeOrder()">Place Order</button>
+        </div>
+    </div>
+
+    <!-- My Account Page -->
+    <div id="account" class="page">
+        <div class="profile-header">
+            <div class="profile-img"><i class="fas fa-user"></i></div>
+            <h3 id="userNameDisplay">User Name</h3>
+            <p id="userEmailDisplay">user@example.com</p>
+        </div>
+        <div class="account-links">
+            <div class="link-card" onclick="showPage('orders')"><i class="fas fa-box"></i><p>My Orders</p></div>
+            <div class="link-card" onclick="showPage('profile-edit')"><i class="fas fa-user-edit"></i><p>Edit Profile</p></div>
+            <div class="link-card" onclick="showPage('wishlist')"><i class="fas fa-heart"></i><p>Wishlist</p></div>
+            <div class="link-card" onclick="showPage('wallet')"><i class="fas fa-wallet"></i><p>Add Money</p></div>
+            <div class="link-card" onclick="showPage('refer')"><i class="fas fa-gift"></i><p>Refer & Earn</p></div>
+            <div class="link-card" onclick="logout()" style="color: var(--danger);"><i class="fas fa-sign-out-alt"></i><p>Logout</p></div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Page -->
+    <div id="profile-edit" class="page">
+        <h2>Edit Profile</h2>
+        <div class="auth-container" style="margin-top: 20px;">
+            <div class="form-group"><label>Name</label><input type="text" id="editName"></div>
+            <div class="form-group"><label>Mobile</label><input type="text" id="editMobile"></div>
+            <div class="form-group"><label>Address</label><input type="text" id="editAddress"></div>
+            <button class="btn-block" onclick="updateProfile()">Save Changes</button>
+        </div>
+    </div>
+
+    <!-- Orders Page -->
+    <div id="orders" class="page">
+        <h2>My Orders</h2>
+        <div id="orders-list" style="margin-top: 20px;">
+            <!-- Orders here -->
+        </div>
+    </div>
+
+    <!-- Track Order Page -->
+    <div id="track" class="page">
+        <h2>Track Order</h2>
+        <div class="form-group" style="margin: 20px 0;">
+            <input type="text" id="trackIDInput" placeholder="Enter Order ID">
+            <button class="btn-block" onclick="trackOrder()">Track Now</button>
+        </div>
+        <div id="track-result" style="display: none;" class="tracking-container">
+            <div class="step active"><div class="step-icon"></div><div><h4>Ordered</h4><p>Your order has been placed</p></div></div>
+            <div class="step active"><div class="step-icon"></div><div><h4>Packed</h4><p>Items are being packed</p></div></div>
+            <div class="step"><div class="step-icon"></div><div><h4>Shipped</h4><p>On the way to your location</p></div></div>
+            <div class="step"><div class="step-icon"></div><div><h4>Delivered</h4><p>Expected soon</p></div></div>
+        </div>
+    </div>
+
+    <!-- Wishlist Page -->
+    <div id="wishlist" class="page">
+        <h2>My Wishlist</h2>
+        <div class="products-grid" id="wishlist-grid" style="margin-top: 20px;"></div>
+    </div>
+
+    <!-- Wallet Page -->
+    <div id="wallet" class="page">
+        <h2>My Wallet</h2>
+        <div class="wallet-card">
+            <p>Available Balance</p>
+            <div class="balance">₹<span id="wallet-balance">0.00</span></div>
+        </div>
+        <div class="auth-container" style="margin: 0; max-width: 100%;">
+            <h4>Add Money</h4>
+            <div class="form-group"><input type="number" id="addMoneyAmount" placeholder="Enter Amount"></div>
+            <button class="btn-block" onclick="addMoney()">Add Funds</button>
+        </div>
+    </div>
+
+    <!-- Refer Page -->
+    <div id="refer" class="page">
+        <div style="text-align: center; padding: 40px 0;">
+            <i class="fas fa-gift" style="font-size: 5rem; color: var(--primary); margin-bottom: 20px;"></i>
+            <h2>Refer & Earn</h2>
+            <p>Share this code with your friends and get ₹50 on their first order!</p>
+            <div style="background: #eee; padding: 15px; border-radius: 10px; margin: 20px auto; display: inline-block; font-weight: 700; letter-spacing: 2px;">
+                MEDSHOP50
+            </div><br>
+            <button class="btn-block" style="max-width: 200px;" onclick="showToast('Code Copied!')">Copy Code</button>
+        </div>
+    </div>
+
+    <!-- Categories Page -->
+    <div id="categories" class="page">
+        <h2>All Categories</h2>
+        <div class="categories-grid" style="margin-top: 20px;" id="fullCategoryGrid"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="contact-info">
+            <h3 style="color: var(--primary); margin-bottom: 15px;">View Medical Store</h3>
+            <p><i class="fas fa-phone"></i> 080899 72009</p>
+            <p><i class="fas fa-map-marker-alt"></i> Moonuperiya Chakkarakkal Rd, Chakkarakkal, Kerala 670613</p>
+            <p><i class="fas fa-clock"></i> Open: 08:00 AM - 10:00 PM</p>
+        </div>
+        <div style="margin-top: 20px; border-top: 1px solid #ddd; padding-top: 10px; text-align: center; font-size: 0.8rem;">
+            &copy; 2023 View Medical Store. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav">
+        <a href="#" onclick="showPage('home')" class="nav-item active"><i class="fas fa-home"></i></a>
+        <a href="#" onclick="showPage('categories')" class="nav-item"><i class="fas fa-th-large"></i></a>
+        <a href="#" onclick="showPage('cart')" class="nav-item"><i class="fas fa-shopping-cart"></i></a>
+        <a href="#" onclick="handleProfileNav()" class="nav-item"><i class="fas fa-user"></i></a>
+    </nav>
+
+    <!-- Toast -->
+    <div id="toast">Product added to cart!</div>
+
+    <script>
+        // --- DATA ---
+        const products = [
+            { id: 1, name: "Paracetamol 500mg", price: 45, cat: "Medicines", img: "https://via.placeholder.com/150/28a745/ffffff?text=Medicine", rating: 4 },
+            { id: 2, name: "Digital Thermometer", price: 250, cat: "Health Care", img: "https://via.placeholder.com/150/007bff/ffffff?text=Device", rating: 5 },
+            { id: 3, name: "Baby Diapers XL", price: 850, cat: "Baby Care", img: "https://via.placeholder.com/150/ffc107/ffffff?text=Baby", rating: 4 },
+            { id: 4, name: "Vitamin C Tablets", price: 120, cat: "Health Care", img: "https://via.placeholder.com/150/28a745/ffffff?text=Vitamin", rating: 5 },
+            { id: 5, name: "Antiseptic Liquid", price: 180, cat: "Personal Care", img: "https://via.placeholder.com/150/17a2b8/ffffff?text=Care", rating: 3 },
+            { id: 6, name: "Cough Syrup", price: 95, cat: "Medicines", img: "https://via.placeholder.com/150/28a745/ffffff?text=Syrup", rating: 4 },
+            { id: 7, name: "Hand Sanitizer", price: 50, cat: "Personal Care", img: "https://via.placeholder.com/150/17a2b8/ffffff?text=Sanitizer", rating: 5 },
+            { id: 8, name: "Face Masks N95", price: 300, cat: "Health Care", img: "https://via.placeholder.com/150/007bff/ffffff?text=Mask", rating: 4 }
+        ];
+
+        const categories = [
+            { name: "Medicines", icon: "fa-pills" },
+            { name: "Health Care", icon: "fa-heartbeat" },
+            { name: "Baby Care", icon: "fa-baby" },
+            { name: "Personal Care", icon: "fa-user-nurse" }
+        ];
+
+        let currentUser = JSON.parse(localStorage.getItem('medUser')) || null;
+        let cart = JSON.parse(localStorage.getItem('medCart')) || [];
+        let wishlist = JSON.parse(localStorage.getItem('medWishlist')) || [];
+        let orders = JSON.parse(localStorage.getItem('medOrders')) || [];
+        let reviews = JSON.parse(localStorage.getItem('medReviews')) || [
+            { name: "Rahul K.", text: "Fast delivery and genuine medicines!", stars: 5 },
+            { name: "Anjali P.", text: "Best prices in Chakkarakkal.", stars: 4 }
+        ];
+
+        // --- CORE LOGIC ---
+
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+            }, 1000);
+            
+            initHome();
+            updateBadges();
+            if(currentUser) {
+                document.getElementById('wallet-balance').innerText = currentUser.wallet || 0;
+            }
+        };
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+
+            // Special initializations
+            if(pageId === 'cart') renderCart();
+            if(pageId === 'orders') renderOrders();
+            if(pageId === 'wishlist') renderWishlist();
+            if(pageId === 'categories') renderCategories();
+            if(pageId === 'account' && currentUser) {
+                document.getElementById('userNameDisplay').innerText = currentUser.name;
+                document.getElementById('userEmailDisplay').innerText = currentUser.email;
+            }
+        }
+
+        function initHome() {
+            // Render Categories
+            const catContainer = document.getElementById('categoryIcons');
+            const fullCatGrid = document.getElementById('fullCategoryGrid');
+            catContainer.innerHTML = '';
+            fullCatGrid.innerHTML = '';
+            categories.forEach(cat => {
+                const html = `<div class="category-card" onclick="filterByCategory('${cat.name}')">
+                    <i class="fas ${cat.icon}"></i>
+                    <p>${cat.name}</p>
+                </div>`;
+                catContainer.innerHTML += html;
+                fullCatGrid.innerHTML += html;
+            });
+
+            // Render Featured Products
+            const featured = products.slice(0, 4);
+            const featuredContainer = document.getElementById('featuredProducts');
+            featuredContainer.innerHTML = '';
+            featured.forEach(prod => {
+                featuredContainer.innerHTML += createProductCard(prod);
+            });
+
+            // Render Reviews
+            const revContainer = document.getElementById('reviews-list');
+            revContainer.innerHTML = '';
+            reviews.forEach(r => {
+                revContainer.innerHTML += `
+                    <div style="background:white; padding:15px; border-radius:10px; margin-bottom:10px;">
+                        <strong>${r.name}</strong>
+                        <div class="rating">${'⭐'.repeat(r.stars)}</div>
+                        <p style="font-size:0.9rem;">${r.text}</p>
+                    </div>`;
+            });
+        }
+
+        function createProductCard(prod) {
+            const isWish = wishlist.includes(prod.id) ? 'active' : '';
+            return `
+                <div class="product-card">
+                    <i class="fas fa-heart wishlist-btn ${isWish}" onclick="toggleWishlist(${prod.id})"></i>
+                    <img src="${prod.img}" class="product-img">
+                    <div class="product-name">${prod.name}</div>
+                    <div class="rating">${'⭐'.repeat(prod.rating)}</div>
+                    <div class="product-price">₹${prod.price}</div>
+                    <button class="add-cart-btn" onclick="addToCart(${prod.id})">Add to Cart</button>
+                </div>`;
+        }
+
+        function filterByCategory(catName) {
+            const filtered = products.filter(p => p.cat === catName);
+            document.getElementById('category-title').innerText = catName;
+            const container = document.getElementById('allProducts');
+            container.innerHTML = '';
+            filtered.forEach(p => container.innerHTML += createProductCard(p));
+            showPage('products-page');
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if(query.length < 2) return;
+            const filtered = products.filter(p => p.name.toLowerCase().includes(query));
+            document.getElementById('category-title').innerText = "Search Results";
+            const container = document.getElementById('allProducts');
+            container.innerHTML = '';
+            filtered.forEach(p => container.innerHTML += createProductCard(p));
+            showPage('products-page');
+        }
+
+        // --- AUTH ---
+        function register() {
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const mobile = document.getElementById('regMobile').value;
+            const pass = document.getElementById('regPass').value;
+
+            if(!name || !email || !pass) return alert("Please fill all fields");
+
+            const user = { name, email, mobile, pass, wallet: 100, address: "" };
+            localStorage.setItem('medUser', JSON.stringify(user));
+            currentUser = user;
+            showToast("Registration Successful!");
+            showPage('home');
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPass').value;
+            const savedUser = JSON.parse(localStorage.getItem('medUser'));
+
+            if(savedUser && savedUser.email === email && savedUser.pass === pass) {
+                currentUser = savedUser;
+                showToast("Welcome Back!");
+                showPage('home');
+            } else {
+                alert("Invalid Credentials");
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            showPage('login');
+        }
+
+        function handleProfileNav() {
+            if(currentUser) showPage('account');
+            else showPage('login');
+        }
+
+        // --- CART LOGIC ---
+        function addToCart(id) {
+            const prod = products.find(p => p.id === id);
+            const exists = cart.find(i => i.id === id);
+            if(exists) exists.qty++;
+            else cart.push({...prod, qty: 1});
+            
+            saveCart();
+            showToast("Added to cart!");
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const empty = document.getElementById('cart-empty');
+            const summary = document.getElementById('cart-summary');
+            
+            if(cart.length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                summary.style.display = 'none';
+                return;
+            }
+
+            empty.style.display = 'none';
+            summary.style.display = 'block';
+            container.innerHTML = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                total += item.price * item.qty;
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.img}">
+                        <div class="cart-details">
+                            <h4>${item.name}</h4>
+                            <p>₹${item.price}</p>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+                                <span>${item.qty}</span>
+                                <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                        <i class="fas fa-trash" style="color:var(--danger)" onclick="removeFromCart(${item.id})"></i>
+                    </div>`;
+            });
+
+            document.getElementById('subtotal').innerText = `₹${total}`;
+            document.getElementById('total').innerText = `₹${total}`;
+        }
+
+        function updateQty(id, change) {
+            const item = cart.find(i => i.id === id);
+            item.qty += change;
+            if(item.qty < 1) return removeFromCart(id);
+            saveCart();
+            renderCart();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            saveCart();
+            renderCart();
+        }
+
+        function saveCart() {
+            localStorage.setItem('medCart', JSON.stringify(cart));
+            updateBadges();
+        }
+
+        // --- WISHLIST ---
+        function toggleWishlist(id) {
+            if(wishlist.includes(id)) {
+                wishlist = wishlist.filter(wid => wid !== id);
+                showToast("Removed from Wishlist");
+            } else {
+                wishlist.push(id);
+                showToast("Added to Wishlist");
+            }
+            localStorage.setItem('medWishlist', JSON.stringify(wishlist));
+            updateBadges();
+            initHome();
+        }
+
+        function renderWishlist() {
+            const container = document.getElementById('wishlist-grid');
+            container.innerHTML = '';
+            const items = products.filter(p => wishlist.includes(p.id));
+            if(items.length === 0) container.innerHTML = "<p>Wishlist is empty</p>";
+            items.forEach(p => container.innerHTML += createProductCard(p));
+        }
+
+        // --- CHECKOUT & ORDERS ---
+        function placeOrder() {
+            if(!currentUser) return showPage('login');
+            const address = document.getElementById('checkoutAddress').value;
+            if(!address) return alert("Enter address");
+
+            const order = {
+                id: 'ORD' + Math.floor(Math.random() * 100000),
+                date: new Date().toLocaleDateString(),
+                items: [...cart],
+                total: cart.reduce((a, b) => a + (b.price * b.qty), 0),
+                status: 'Processing'
+            };
+
+            orders.unshift(order);
+            localStorage.setItem('medOrders', JSON.stringify(orders));
+            cart = [];
+            saveCart();
+            showToast("Order Placed Successfully!");
+            showPage('orders');
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('orders-list');
+            container.innerHTML = '';
+            if(orders.length === 0) container.innerHTML = "<p>No orders yet</p>";
+            orders.forEach(o => {
+                container.innerHTML += `
+                    <div style="background:white; padding:15px; border-radius:12px; margin-bottom:15px;">
+                        <div style="display:flex; justify-content:space-between;">
+                            <strong>ID: ${o.id}</strong>
+                            <span style="color:var(--primary)">${o.status}</span>
+                        </div>
+                        <p style="font-size:0.8rem; color:var(--gray)">${o.date}</p>
+                        <hr style="margin:10px 0; border:0.5px solid #eee;">
+                        <p>${o.items.length} items - Total: ₹${o.total}</p>
+                        <button onclick="openTrack('${o.id}')" style="margin-top:10px; color:var(--secondary); background:none;">Track Order</button>
+                    </div>`;
+            });
+        }
+
+        function openTrack(id) {
+            document.getElementById('trackIDInput').value = id;
+            showPage('track');
+            trackOrder();
+        }
+
+        function trackOrder() {
+            const id = document.getElementById('trackIDInput').value;
+            if(!id) return;
+            document.getElementById('track-result').style.display = 'block';
+        }
+
+        // --- PROFILE EDIT ---
+        function updateProfile() {
+            currentUser.name = document.getElementById('editName').value;
+            currentUser.mobile = document.getElementById('editMobile').value;
+            currentUser.address = document.getElementById('editAddress').value;
+            localStorage.setItem('medUser', JSON.stringify(currentUser));
+            showToast("Profile Updated!");
+            showPage('account');
+        }
+
+        // --- WALLET ---
+        function addMoney() {
+            const amt = parseInt(document.getElementById('addMoneyAmount').value);
+            if(!amt) return;
+            currentUser.wallet = (currentUser.wallet || 0) + amt;
+            localStorage.setItem('medUser', JSON.stringify(currentUser));
+            document.getElementById('wallet-balance').innerText = currentUser.wallet;
+            showToast("Money Added!");
+            document.getElementById('addMoneyAmount').value = '';
+        }
+
+        // --- UTILS ---
+        function updateBadges() {
+            document.getElementById('cart-count').innerText = cart.length;
+            document.getElementById('wishlist-count').innerText = wishlist.length;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => toast.style.opacity = '0', 2000);
+        }
+    </script>
+</body>
+</html>
